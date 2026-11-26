@@ -80,15 +80,19 @@ impl super::Lexer<'_, '_> {
                     TokenKind::Not
                 }
             }
-            b'\r' => {
-                if let Some(b'\n') = self.peak() {
-                    self.bump();
-                    TokenKind::NewLine
-                } else {
-                    TokenKind::NewLine
-                }
-            }
-            b'\n' => TokenKind::NewLine,
+            // b'\r' => {
+            //     if let Some(b'\n') = self.peak() {
+            //         self.bump();
+            //         TokenKind::NewLine
+            //     } else {
+            //         TokenKind::NewLine
+            //     }
+            // }
+            // b'\n' => TokenKind::NewLine,
+            b'(' => TokenKind::LParent,
+            b')' => TokenKind::RParent,
+            b'{' => TokenKind::LBrace,
+            b'}' => TokenKind::RBrace,
             _ => todo!(),
         };
 

@@ -13,6 +13,7 @@ impl super::Lexer<'_, '_> {
         let kind = match ident {
             "kalo" => TokenKind::If,
             "ulang" => TokenKind::For,
+            "pasti" => TokenKind::Const,
             "isi" => TokenKind::Var,
             "tapi" => TokenKind::Else,
             "bentuk" => TokenKind::Struct,

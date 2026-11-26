@@ -2,7 +2,7 @@ use core::fmt;
 
 use crate::interner::{IdentId, StringId};
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum TokenKind {
     If,
     For,
@@ -11,7 +11,8 @@ pub enum TokenKind {
     Enum,
     Struct,
     Func,
-    NewLine,
+    Const,
+    Alias,
 
     Assign,
     AddAssign,
@@ -19,6 +20,17 @@ pub enum TokenKind {
     MulAssign,
     DivAssign,
     ModAssign,
+
+    LParent,
+    RParent,
+    LBrace,
+    RBrace,
+    LSquare,
+    RSquare,
+    LAngle,
+    RAngle,
+    Colon,
+    SemiColon,
 
     Add,
     Min,
@@ -38,6 +50,15 @@ pub enum TokenKind {
     Char,
     Ident(IdentId),
     Str(StringId),
+}
+
+impl TokenKind {
+    pub fn is_stmt_starter(&self) -> bool {
+        match self {
+            TokenKind::Const | TokenKind::Func | TokenKind::Alias => true,
+            _ => todo!(),
+        }
+    }
 }
 
 #[derive(Debug)]

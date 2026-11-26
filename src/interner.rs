@@ -1,9 +1,9 @@
 use std::collections::{HashMap, hash_map::Entry};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IdentId(usize);
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StringId(usize);
 
 pub struct Interner<Id> {
@@ -11,7 +11,7 @@ pub struct Interner<Id> {
     vec: Vec<String>,
 }
 
-trait InternerId: Copy {
+pub trait InternerId: Copy {
     fn from_index(value: usize) -> Self;
     fn to_index(self) -> usize;
 }
@@ -56,7 +56,18 @@ impl<Id: InternerId> Interner<Id> {
         }
     }
 
-    fn resolve(&self, id: Id) -> &str {
+    pub fn save(&mut self, item: String) -> Id {
+        let index = Id::from_index(self.vec.len());
+        self.vec.push(item.clone());
+        self.map.insert(item, index);
+        index
+    }
+
+    pub fn get(&self, item: &str) -> Id {
+        self.map[item]
+    }
+
+    pub fn resolve(&self, id: Id) -> &str {
         &self.vec[id.to_index()]
     }
 }

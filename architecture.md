@@ -4,7 +4,7 @@ flowchart
 A[Source code]
 B[Lexer]
 C[Parser]
-D[Symbol collector]
+D[???]
 
     A -->  B
     B --> |tokens| C

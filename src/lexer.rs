@@ -5,7 +5,7 @@ mod lex_ident;
 mod lex_number;
 mod lex_operator;
 mod lex_string;
-mod token;
+pub mod token;
 mod utility;
 
 pub struct Lexer<'ctx, 'src> {
