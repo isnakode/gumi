@@ -4,6 +4,7 @@ use crate::interner::{IdentId, StringId};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum TokenKind {
+    Namespace,
     If,
     For,
     Var,
@@ -31,6 +32,9 @@ pub enum TokenKind {
     RAngle,
     Colon,
     SemiColon,
+    Dot,
+    Comma,
+    Hat,
 
     Add,
     Min,
@@ -38,6 +42,8 @@ pub enum TokenKind {
     Div,
     Mod,
 
+    And,
+    Ref,
     Eq,
     Not,
     Gt,
@@ -47,15 +53,41 @@ pub enum TokenKind {
     NotEq,
 
     Number,
+    Bool(bool),
     Char,
     Ident(IdentId),
-    Str(StringId),
+    String(StringId),
 }
 
 impl TokenKind {
     pub fn is_stmt_starter(&self) -> bool {
         match self {
-            TokenKind::Const | TokenKind::Func | TokenKind::Alias => true,
+            Self::Const | Self::Func | Self::Alias | Self::Namespace => true,
+            _ => todo!(),
+        }
+    }
+
+    pub fn is_expr_starter(&self) -> bool {
+        match self {
+            Self::Ident(_) | Self::String(_) | Self::Bool(_) | Self::Number | Self::Char => true,
+            _ => todo!(),
+        }
+    }
+
+    pub fn is_assignment(&self) -> bool {
+        match self {
+            Self::Assign
+            | Self::AddAssign
+            | Self::MinAssign
+            | Self::ModAssign
+            | Self::MulAssign
+            | Self::DivAssign => true,
+            _ => todo!(),
+        }
+    }
+    pub fn is_operator(&self) -> bool {
+        match self {
+            Self::Mul | Self::Add | Self::Min | Self::Mod | Self::Div => true,
             _ => todo!(),
         }
     }

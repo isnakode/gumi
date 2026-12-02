@@ -12,6 +12,14 @@ impl super::Lexer<'_, '_> {
                     TokenKind::Assign
                 }
             }
+            b'&' => {
+                if let Some(b'&') = self.peak() {
+                    self.bump();
+                    TokenKind::And
+                } else {
+                    TokenKind::Ref
+                }
+            }
             b'+' => {
                 if let Some(b'=') = self.peak() {
                     self.bump();
@@ -80,20 +88,23 @@ impl super::Lexer<'_, '_> {
                     TokenKind::Not
                 }
             }
-            // b'\r' => {
-            //     if let Some(b'\n') = self.peak() {
-            //         self.bump();
-            //         TokenKind::NewLine
-            //     } else {
-            //         TokenKind::NewLine
-            //     }
-            // }
-            // b'\n' => TokenKind::NewLine,
+            b'\r' => {
+                if let Some(b'\n') = self.peak() {
+                    self.bump();
+                };
+                return;
+            }
+            b'\n' => return,
             b'(' => TokenKind::LParent,
             b')' => TokenKind::RParent,
             b'{' => TokenKind::LBrace,
             b'}' => TokenKind::RBrace,
-            _ => todo!(),
+            b':' => TokenKind::Colon,
+            b';' => TokenKind::SemiColon,
+            b'.' => TokenKind::Dot,
+            b',' => TokenKind::Comma,
+            b'^' => TokenKind::Hat,
+            t => todo!("{t:?} not implemented yet"),
         };
 
         self.tokens.push(Token {
@@ -101,6 +112,5 @@ impl super::Lexer<'_, '_> {
             begin,
             end: self.index,
         });
-        self.bump();
     }
 }

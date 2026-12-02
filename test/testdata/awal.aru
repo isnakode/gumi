@@ -1,0 +1,15 @@
+ruang memory {
+    kerjaan baca(sumber: c8^, tujuan: c8^, panjang: u64){
+        __cCall("aru_memory_read",letak, panjang);
+    }
+}
+
+// kerjaan tulis(pesan: teksm) {
+//     buat panjang = 0;
+//     memory::baca(pesan,&angka,8);
+//     __cCall("aru_write", pesan + 8, panjang);
+// }
+
+// kerjaan awal() {
+//     tulis("halo");
+// }

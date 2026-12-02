@@ -5,6 +5,14 @@ pub enum Node {
         name: usize,
         value: usize,
     },
+    VarReassign {
+        name: usize,
+        value: usize,
+    },
+    ExprStmt {
+        name: usize,
+        value: usize,
+    },
     FuncDecl {
         name: usize, // ident id
         params: Vec<usize>,

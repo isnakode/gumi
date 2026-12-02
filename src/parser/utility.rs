@@ -6,7 +6,16 @@ use crate::{
 
 impl<'ctx> super::Parser<'ctx, '_> {
     pub(super) fn peak(&self) -> Option<&'ctx Token> {
-        self.tokens.get(self.index)
+        let token = self.tokens.get(self.index);
+        print!("{:?} |>", &token.unwrap().kind);
+        token
+    }
+
+    pub(super) fn peak_kind(&self) -> Option<&'ctx TokenKind> {
+        self.tokens.get(self.index).map(|t| {
+            print!("{:?} |", &t.kind);
+            &t.kind
+        })
     }
 
     pub(super) fn consume(&self) -> Option<&Token> {
@@ -80,6 +89,7 @@ impl<'ctx> super::Parser<'ctx, '_> {
         scope.symbols.push(id);
     }
 
+    #[track_caller]
     pub(super) fn insert_by_id(&mut self, ident_id: IdentId, kind: SymbolKind) {
         let scope = &mut self.scopes[self.current_scope.0];
 

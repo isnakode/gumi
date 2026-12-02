@@ -1,10 +1,10 @@
 use std::collections::{HashMap, hash_map::Entry};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct IdentId(usize);
+pub struct IdentId(pub usize);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct StringId(usize);
+pub struct StringId(pub usize);
 
 pub struct Interner<Id> {
     map: HashMap<String, Id>,

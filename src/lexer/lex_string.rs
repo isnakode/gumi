@@ -19,7 +19,7 @@ impl super::Lexer<'_, '_> {
 
         let id = self.ctx.strings.get_or_save(str_content.to_string());
         self.tokens.push(Token {
-            kind: TokenKind::Str(id),
+            kind: TokenKind::String(id),
             begin,
             end,
         });

@@ -49,3 +49,15 @@ impl<'ctx, 'src> Lexer<'ctx, 'src> {
         self.tokens
     }
 }
+
+#[test]
+fn test_lexer() {
+    let code = include_str!("../test/testdata/awal.aru");
+
+    let mut ctx = Context::new(code);
+    let lexer = Lexer::new(&mut ctx);
+    let tokens = lexer.tokenize();
+    for token in &tokens {
+        println!("{}", token)
+    }
+}
