@@ -18,11 +18,9 @@ impl super::Parser<'_, '_> {
             }
             match &token.kind {
                 Const | Var => {
-                    dbg!("collect var");
                     self.parse_stmt();
                 }
                 Enum => {
-                    dbg!("collect enum");
                     self.bump();
 
                     let Some(Ident(enum_ident_id)) = self.peak_kind() else {
@@ -59,21 +57,7 @@ impl super::Parser<'_, '_> {
                     }
                     self.bump();
                 }
-                // Struct => {
-                //     self.bump();
-                //     let Some(Ident(ident_id)) = self.peak_kind() else {
-                //         todo!()
-                //     };
-                //     self.bump();
-
-                //     self.insert_by_id(*ident_id, SymbolKind::Struct);
-
-                //     self.expect(LBrace).unwrap();
-                //     self.bump();
-                // }
                 Func => {
-                    dbg!("collect func");
-
                     self.bump();
                     let Some(Ident(ident_id)) = self.peak_kind() else {
                         todo!()
@@ -84,13 +68,13 @@ impl super::Parser<'_, '_> {
                     self.expect(LParent).unwrap();
                     self.bump();
 
-                    let mut param_ids = Vec::new();
+                    self.push_scope();
                     if !matches!(self.peak_kind(), Some(RParent)) {
-                        self.push_scope();
                         loop {
                             let Some(Ident(param_ident_id)) = self.peak_kind() else {
                                 todo!()
                             };
+                            self.insert_by_id(*param_ident_id, SymbolKind::Param);
                             self.bump();
 
                             self.expect(Colon).unwrap();
@@ -99,24 +83,19 @@ impl super::Parser<'_, '_> {
                             let Some(Ident(type_ident_id)) = self.peak_kind() else {
                                 todo!()
                             };
+
                             self.bump();
+                            if let Some(Hat) = self.peak_kind() {
+                                self.bump();
+                            }
 
-                            let name_id = self.add_node(Node::Ident {
-                                ident_id: *param_ident_id,
-                            });
-                            let type_id = self.add_node(Node::Ident {
-                                ident_id: *type_ident_id,
-                            });
-
-                            let param_id = self.add_node(Node::Param {
-                                name: name_id,
-                                typename: type_id,
-                            });
-
-                            param_ids.push(param_id);
-
-                            if let Some(RParent) = self.peak_kind() {
-                                break;
+                            match self.peak_kind() {
+                                Some(kind) => match kind {
+                                    Comma => self.bump(),
+                                    RParent => break,
+                                    _ => continue,
+                                },
+                                None => todo!(),
                             }
                         }
                     }
@@ -135,6 +114,7 @@ impl super::Parser<'_, '_> {
                             }
                         }
                     }
+                    self.pop_scope();
                     self.bump();
                 }
                 Ident(_) => {
@@ -142,8 +122,6 @@ impl super::Parser<'_, '_> {
                     self.bump();
                 }
                 Namespace => {
-                    dbg!("collect namespace");
-
                     self.bump();
                     let Some(Ident(ident_id)) = self.peak_kind() else {
                         todo!()

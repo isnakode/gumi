@@ -1,10 +1,10 @@
 mod collect_symbol;
+mod data_type;
 mod node;
 mod parse_expr;
 mod parse_stmt;
 mod parser_error;
 mod utility;
-mod data_type;
 
 use std::mem;
 
@@ -34,6 +34,7 @@ pub enum SymbolKind {
     Struct,
     Alias,
     Enum,
+    Param,
     Namespace,
     EnumField,
 }
@@ -55,7 +56,6 @@ pub struct Parser<'ctx, 'src> {
 
     symbols: Vec<Symbol>,
     scopes: Vec<Scope>,
-    nodes: Vec<Node>,
 
     current_scope: ScopeId,
     index: usize,
@@ -74,7 +74,6 @@ impl<'ctx, 'src> Parser<'ctx, 'src> {
         let mut collector = Self {
             ctx,
             symbols: Vec::new(),
-            nodes: Vec::new(),
             scopes,
             tokens,
             index: 0,
@@ -98,7 +97,7 @@ impl<'ctx, 'src> Parser<'ctx, 'src> {
 
 #[test]
 fn test_symbol() {
-    let code = include_str!("../test/testdata/awal.aru");
+    let code = &include_str!("../test/testdata/awal.aru");
 
     let mut ctx = Context::new(code);
     let lexer = Lexer::new(&mut ctx);
@@ -106,10 +105,19 @@ fn test_symbol() {
 
     let mut parser = Parser::new(&mut ctx, &tokens);
     let (scopes, symbols) = parser.collect_until(None);
+
     println!("\n--- Symbol ---\n");
-    for sym in &symbols {
-        if sym.kind != SymbolKind::Type {
-            println!("{:?} => {}", sym, ctx.idents.resolve(sym.id))
+    for (i, scope) in scopes.iter().enumerate() {
+        if scope.symbols.is_empty() {
+            continue;
+        }
+        println!("scope id={} parent={:?}", i, scope.parent);
+
+        for sym_id in &scope.symbols {
+            let sym = &symbols[sym_id.0];
+            if sym.kind != SymbolKind::Type {
+                println!("{}{:?} => {}", "  ", sym, ctx.idents.resolve(sym.id))
+            }
         }
     }
 }

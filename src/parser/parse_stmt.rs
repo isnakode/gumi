@@ -25,11 +25,7 @@ impl super::Parser<'_, '_> {
             }
             Var => {
                 self.bump();
-                let Some(Token {
-                    kind: Ident(ident_id),
-                    ..
-                }) = self.peak()
-                else {
+                let Some(Ident(ident_id)) = self.peak_kind() else {
                     todo!()
                 };
 

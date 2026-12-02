@@ -5,17 +5,13 @@ use crate::{
 };
 
 impl<'ctx> super::Parser<'ctx, '_> {
+    #[track_caller]
     pub(super) fn peak(&self) -> Option<&'ctx Token> {
-        let token = self.tokens.get(self.index);
-        print!("{:?} |>", &token.unwrap().kind);
-        token
+        self.tokens.get(self.index)
     }
 
     pub(super) fn peak_kind(&self) -> Option<&'ctx TokenKind> {
-        self.tokens.get(self.index).map(|t| {
-            print!("{:?} |", &t.kind);
-            &t.kind
-        })
+        self.tokens.get(self.index).map(|t| &t.kind)
     }
 
     pub(super) fn consume(&self) -> Option<&Token> {
@@ -99,9 +95,9 @@ impl<'ctx> super::Parser<'ctx, '_> {
         scope.symbols.push(id);
     }
 
-    pub(super) fn add_node(&mut self, node: Node) -> usize {
-        let id = self.nodes.len();
-        self.nodes.push(node);
-        id
-    }
+    // pub(super) fn add_node(&mut self, node: Node) -> usize {
+    //     let id = self.nodes.len();
+    //     self.nodes.push(node);
+    //     id
+    // }
 }
