@@ -1,7 +1,12 @@
+use std::num::NonZeroUsize;
+
 use crate::{
     interner::IdentId,
     lexer::token::{Token, TokenKind},
-    parser::{Scope, ScopeId, Symbol, SymbolId, SymbolKind, node::Node, parser_error::ParserError},
+    parser::{
+        Scope, ScopeId, Symbol, SymbolId, SymbolKind, node::Node, parser_error::ParserError,
+        report::Report,
+    },
 };
 
 impl<'ctx> super::Parser<'ctx, '_> {
@@ -10,8 +15,8 @@ impl<'ctx> super::Parser<'ctx, '_> {
         self.tokens.get(self.index)
     }
 
-    pub(super) fn peak_kind(&self) -> Option<&'ctx TokenKind> {
-        self.tokens.get(self.index).map(|t| &t.kind)
+    pub(super) fn peak_kind(&self) -> Option<TokenKind> {
+        self.tokens.get(self.index).map(|t| t.kind)
     }
 
     pub(super) fn consume(&self) -> Option<&Token> {
@@ -24,7 +29,7 @@ impl<'ctx> super::Parser<'ctx, '_> {
         };
 
         if token.kind != kind {
-            return Err(ParserError::Unexpected);
+            todo!()
         };
 
         Ok(token)
@@ -95,9 +100,13 @@ impl<'ctx> super::Parser<'ctx, '_> {
         scope.symbols.push(id);
     }
 
-    // pub(super) fn add_node(&mut self, node: Node) -> usize {
-    //     let id = self.nodes.len();
-    //     self.nodes.push(node);
-    //     id
-    // }
+    pub(super) fn add_node(&mut self, node: Node) -> usize {
+        let id = self.nodes.len();
+        self.nodes.push(node);
+        id
+    }
+
+    pub(super) fn report(&mut self, report: Report) {
+        self.reports.push(report);
+    }
 }

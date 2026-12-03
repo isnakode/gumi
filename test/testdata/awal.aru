@@ -1,4 +1,8 @@
-kerjaan baca_memory(sumber: c8^, tujuan: c8^, panjang: u64){
+kerjaan baca_memory(
+    sumber: c8^, 
+    tujuan: c8^, 
+    panjang: u64
+) {
     __cCall("aru_memory_read",letak, panjang);
 }
 

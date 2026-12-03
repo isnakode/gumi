@@ -4,18 +4,14 @@ use crate::{
 };
 
 impl super::Parser<'_, '_> {
-    pub(super) fn parse_stmt(&mut self) {
+    pub(super) fn collect_stmt(&mut self) {
         use TokenKind::*;
 
         let token = self.consume().unwrap();
         match token.kind {
             Const => {
                 self.bump();
-                let Some(Token {
-                    kind: Ident(ident_id),
-                    ..
-                }) = self.peak()
-                else {
+                let Some(Ident(ident_id)) = self.peak_kind() else {
                     todo!()
                 };
 

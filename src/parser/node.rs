@@ -14,17 +14,17 @@ pub enum Node {
         value: usize,
     },
     FuncDecl {
-        name: usize, // ident id
-        params: Vec<usize>,
-        block: usize,
-        return_type: usize, // ident id
+        name: Option<usize>,
+        params: Option<Vec<usize>>,
+        block: Option<usize>,
+        return_type: Option<usize>,
     },
     Block {
         statements: Vec<usize>,
     },
     Param {
-        name: usize,
-        typename: usize,
+        name: Option<usize>,
+        typename: Option<usize>,
     },
     Ident {
         ident_id: IdentId,

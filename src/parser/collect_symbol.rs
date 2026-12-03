@@ -6,19 +6,13 @@ use crate::{
 };
 
 impl super::Parser<'_, '_> {
-    pub fn collect_until(&mut self, until: Option<TokenKind>) -> (Vec<Scope>, Vec<Symbol>) {
+    pub fn collect(&mut self) {
         use TokenKind::*;
 
         while let Some(token) = self.peak() {
-            if let Some(break_token) = &until {
-                if *break_token == token.kind {
-                    self.bump();
-                    break;
-                }
-            }
             match &token.kind {
                 Const | Var => {
-                    self.parse_stmt();
+                    self.collect_stmt();
                 }
                 Enum => {
                     self.bump();
@@ -107,7 +101,7 @@ impl super::Parser<'_, '_> {
                     let Some(token) = self.peak() else { todo!() };
                     if !matches!(token.kind, RBrace) {
                         loop {
-                            self.parse_stmt();
+                            self.collect_stmt();
 
                             if matches!(self.peak_kind(), Some(RBrace)) {
                                 break;
@@ -121,27 +115,8 @@ impl super::Parser<'_, '_> {
                     self.seek_until(|t| *t == SemiColon);
                     self.bump();
                 }
-                Namespace => {
-                    self.bump();
-                    let Some(Ident(ident_id)) = self.peak_kind() else {
-                        todo!()
-                    };
-                    self.insert_by_id(*ident_id, SymbolKind::Namespace);
-                    self.bump();
-
-                    self.expect(LBrace).unwrap();
-                    self.bump();
-
-                    let token_kind = self.peak_kind().unwrap();
-                    if !matches!(token_kind, RBrace) {
-                        self.collect_until(Some(RBrace));
-                    }
-                    self.bump();
-                }
                 t => todo!("{:?} not implemented yet", t),
             }
         }
-
-        (mem::take(&mut self.scopes), mem::take(&mut self.symbols))
     }
 }

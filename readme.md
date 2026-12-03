@@ -1,3 +1,14 @@
+## Note - Project end
+
+Making new language is not worth it, it has thousand of cases to handle, especially on parsing phase(i hate parser so much), but hey, i learn many new thing recently like:
+- memory is just array of byte
+- pointer is basically index for those bytes
+- allocation is just asking OS for memory
+- lexing is just cutting text to token
+- there is JIT and AOT, Virtual machine, bytecode, command pattern and so on
+
+so, this is it, i don't continue this project anymore
+
 ## Custom Indonesian based programming language
 
 ## SPEC

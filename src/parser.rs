@@ -1,10 +1,15 @@
+mod collect_stmt;
 mod collect_symbol;
 mod data_type;
 mod node;
 mod parse_expr;
-mod parse_stmt;
+mod parse_func;
+mod parser;
 mod parser_error;
+mod report;
 mod utility;
+mod parse_param;
+mod parse_type;
 
 use std::mem;
 
@@ -15,7 +20,7 @@ use crate::{
         Lexer,
         token::{Token, TokenKind},
     },
-    parser::node::Node,
+    parser::{node::Node, report::Report},
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -29,13 +34,11 @@ pub enum SymbolKind {
     Var,
     Const,
     Func,
-    Generic,
-    Type,
+    Builtin,
     Struct,
     Alias,
     Enum,
     Param,
-    Namespace,
     EnumField,
 }
 
@@ -60,6 +63,9 @@ pub struct Parser<'ctx, 'src> {
     current_scope: ScopeId,
     index: usize,
 
+    nodes: Vec<Node>,
+    reports: Vec<Report>,
+
     tokens: &'ctx [Token],
 }
 
@@ -74,22 +80,24 @@ impl<'ctx, 'src> Parser<'ctx, 'src> {
         let mut collector = Self {
             ctx,
             symbols: Vec::new(),
+            nodes: Vec::new(),
+            reports: Vec::new(),
             scopes,
             tokens,
             index: 0,
             current_scope: ScopeId(0),
         };
 
-        collector.insert("a8", SymbolKind::Type);
-        collector.insert("a16", SymbolKind::Type);
-        collector.insert("a32", SymbolKind::Type);
-        collector.insert("a64", SymbolKind::Type);
-        collector.insert("c8", SymbolKind::Type);
-        collector.insert("c16", SymbolKind::Type);
-        collector.insert("c32", SymbolKind::Type);
-        collector.insert("c64", SymbolKind::Type);
-        collector.insert("kosong", SymbolKind::Type);
-        collector.insert("teksm", SymbolKind::Type);
+        collector.insert("a8", SymbolKind::Builtin);
+        collector.insert("a16", SymbolKind::Builtin);
+        collector.insert("a32", SymbolKind::Builtin);
+        collector.insert("a64", SymbolKind::Builtin);
+        collector.insert("c8", SymbolKind::Builtin);
+        collector.insert("c16", SymbolKind::Builtin);
+        collector.insert("c32", SymbolKind::Builtin);
+        collector.insert("c64", SymbolKind::Builtin);
+        collector.insert("kosong", SymbolKind::Builtin);
+        collector.insert("teksm", SymbolKind::Builtin);
 
         collector
     }
@@ -104,20 +112,20 @@ fn test_symbol() {
     let tokens = lexer.tokenize();
 
     let mut parser = Parser::new(&mut ctx, &tokens);
-    let (scopes, symbols) = parser.collect_until(None);
+    parser.collect();
 
-    println!("\n--- Symbol ---\n");
-    for (i, scope) in scopes.iter().enumerate() {
-        if scope.symbols.is_empty() {
-            continue;
-        }
-        println!("scope id={} parent={:?}", i, scope.parent);
+    // println!("\n--- Symbol ---\n");
+    // for (i, scope) in scopes.iter().enumerate() {
+    //     if scope.symbols.is_empty() {
+    //         continue;
+    //     }
+    //     println!("scope id={} parent={:?}", i, scope.parent);
 
-        for sym_id in &scope.symbols {
-            let sym = &symbols[sym_id.0];
-            if sym.kind != SymbolKind::Type {
-                println!("{}{:?} => {}", "  ", sym, ctx.idents.resolve(sym.id))
-            }
-        }
-    }
+    //     for sym_id in &scope.symbols {
+    //         let sym = &symbols[sym_id.0];
+    //         if sym.kind != SymbolKind::Builtin {
+    //             println!("{}{:?} => {}", "  ", sym, ctx.idents.resolve(sym.id))
+    //         }
+    //     }
+    // }
 }
